@@ -57,8 +57,10 @@ FUNCTION kLauf$(k AS INTEGER, zeigen AS BOOLEAN) AS STRING
             leer = 0
         ELSEIF NOT PROCESS_RUNNING(k) THEN
             leer = leer + 1
-            SLEEP(30)
         END IF
+        ' Auch solange das Kind laeuft: sonst dreht jeder Fall einen Kern leer,
+        ' und auf einem Rechner mit vier Kernen fehlt er den Programmen.
+        IF t = "" THEN SLEEP(30)
     WEND
     RETURN z
 END FUNCTION
