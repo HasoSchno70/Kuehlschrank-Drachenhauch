@@ -187,8 +187,6 @@
   "tabs": [],
   "active_tab": 0,
   "tabs_closable": false,
-  "default_button": -1,
-  "cancel_button": -1,
   "name": "RezeptFenster",
   "studio_standard": "knopfKochen",
   "studio_abbrechen": "knopfSchliessen"

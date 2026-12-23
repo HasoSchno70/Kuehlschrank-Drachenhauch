@@ -344,7 +344,7 @@ FUNCTION ueBasis$() AS STRING
 END FUNCTION
 
 FUNCTION uePfad$() AS STRING
-    RETURN studioDbPfad$("uebersetzungen.json")
+    RETURN studioDbPfad$("uebersetzungen.json", "")
 END FUNCTION
 
 SUB ueLaden()

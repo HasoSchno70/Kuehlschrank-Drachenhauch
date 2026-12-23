@@ -20,7 +20,7 @@ CONST CSV_TABELLEN = "products,inventory,shopping_list,recipes,recipe_ingredient
 DIM vorEinspielen AS STRING
 
 FUNCTION dbDatei$() AS STRING
-    RETURN studioDbPfad$("fridge_database.db")
+    RETURN studioDbPfad$("fridge_database.db", "")
 END FUNCTION
 
 ' Der Pfad zum Zeigen: ganz, auch wenn die Datei relativ geöffnet ist.

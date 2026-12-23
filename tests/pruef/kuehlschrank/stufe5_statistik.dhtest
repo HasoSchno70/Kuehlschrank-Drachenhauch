@@ -244,11 +244,11 @@ FUNCTION stand$() AS STRING
 END FUNCTION
 DIM folge AS ARRAY OF STRING : folge = []
 DIM war AS STRING : war = ""
-DIM bild AS INTEGER
+DIM nummer AS INTEGER
 WHILE studioBild()
-    bild = bild + 1
+    nummer = nummer + 1
     ' Gleich zu Anfang ein Eintrag mehr -- er zaehlt erst nach Aktualisieren.
-    IF bild = 1 THEN DB_EXEC(db, "INSERT INTO inventory (product_id, quantity, unit, storage_location) VALUES (1, 2, 'Liter', 'Kühlschrank')")
+    IF nummer = 1 THEN DB_EXEC(db, "INSERT INTO inventory (product_id, quantity, unit, storage_location) VALUES (1, 2, 'Liter', 'Kühlschrank')")
     DIM jetzt AS STRING : jetzt = stand$()
     IF jetzt <> war THEN ARRAY_PUSH(folge, jetzt)
     war = jetzt

@@ -50,7 +50,7 @@ FUNCTION offAbholen(abruf AS INTEGER, barcode AS STRING) AS Fund
         f = NEW Fund()
         f.barcode = barcode
         f.allergene = []
-        f.fehler = "Netzwerkfehler: " + fehler
+        f.fehler = "Netzwerkfehler: " + REPLACE$(fehler, "HTTP_RESULT: ", "")
         RETURN f
     END TRY
     DIM j AS JSON_HANDLE

@@ -159,7 +159,7 @@ CLASS ProduktFenster EXTENDS ProduktFenster_Basis
         IF ARRAY_INDEXOF(["png", "jpg", "jpeg", "webp", "gif", "bmp"], endung) < 0 THEN endung = "jpg"
         TRY
             HTTP_RESULT(a)
-            DIM pfad AS STRING : pfad = studioDbPfad$("produktbild." + endung)
+            DIM pfad AS STRING : pfad = studioDbPfad$("produktbild." + endung, "")
             WRITEALL_BYTES(pfad, HTTP_BYTES())
             GUI_SET_IMAGE(Self.bild, LOADIMAGE(pfad))
             GUI_SET_TEXT(Self.bildText, "")

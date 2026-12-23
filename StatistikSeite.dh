@@ -26,6 +26,12 @@ CLASS StatistikSeite EXTENDS StatistikSeite_Basis
         Self.laden()
     END SUB
 
+    ' Das innere Reiterwerk nur zeigen, wenn dieser Reiter vorn ist: sonst
+    ' liegt seine Seite unsichtbar ueber den anderen Reitern und nimmt die Klicks.
+    SUB Takt()
+        GUI_SET_VISIBLE(Self.unterreiter, GUI_SHOWN(Self.titel))
+    END SUB
+
     SUB laden()
         Self.s = NEW Statistikdaten()
         Self.s.rechnen()
