@@ -221,6 +221,12 @@ scannen(sc, "4001")
 scannen(sc, "4002")
 scannen(sc, "4003")
 PRINT "unterwegs "; LEN(sc.abrufe); " | "; GUI_TEXT(sc.scanStatus)
+' Erst alle drei Antworten abwarten: das Fenster traegt sie ein, wie sie
+' kommen, und welche zuerst kommt, ist Zufall.
+DIM w AS INTEGER : w = 0
+WHILE NOT (HTTP_READY(sc.abrufe[0]) AND HTTP_READY(sc.abrufe[1]) AND HTTP_READY(sc.abrufe[2])) AND w < 3000
+    SLEEP(5) : w = w + 1
+WEND
 warten(sc, 3)
 zeilen(sc)
 PRINT "status "; GUI_TEXT(sc.scanStatus)
