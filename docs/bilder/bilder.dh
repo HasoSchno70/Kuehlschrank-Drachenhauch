@@ -1,0 +1,26 @@
+' Macht die Bilder fuer das README: kopiert das Projekt in einen
+' Arbeitsordner, laesst es vom Studio erzeugen und faehrt darin beispiel.dh --
+' eine erfundene Kueche, jede Ansicht ein Bild. Die eigene Datenbank bleibt
+' unberuehrt, und keine Anfrage geht ins Netz.
+'
+'     dhrt run docs/bilder/bilder.dh -- STUDIO ARBEITSORDNER [en]
+'
+' STUDIO ist der Weg zu studio/studio.dh aus Drachenhauch (dieselbe Fassung
+' wie dhrt), ARBEITSORDNER ein leerer Ordner; dort liegen danach die PNGs.
+IMPORT "../../tests/pruef/_hilfen/kuehlschrank.dh"
+
+DIM hier AS STRING : hier = CWD$()
+DIM arbeit AS STRING : arbeit = ARGPATH$(1)
+slStudio = ARGPATH$(0)
+MKDIR(arbeit)
+COPYFILE(PATHJOIN(hier, "beispiel.dh"), PATHJOIN(arbeit, "beispiel.dh"))
+CHDIR(arbeit)
+DIM p AS STRING : p = PATHJOIN(arbeit, "proj")
+kKopieren(REALPATH$(PATHJOIN(hier, "../..")), p)
+DIM aus AS STRING : aus = kF5(p, PATHJOIN(arbeit, "studio.log"))
+IF NOT slHat(PATHJOIN(arbeit, "studio.log"), "geprueft 0 0") THEN PRINT aus
+SETENV("KUEHL_HEUTE", "2026-10-14")
+SETENV("KUEHL_MELDUNGEN", PATHJOIN(arbeit, "meldungen.txt"))
+SETENV("KUEHL_BILDER", arbeit)
+SETENV("DHRT_LANG", IIF(ARGC() > 2, "en", "de"))
+PRINT "code "; kProbe(p, "beispiel.dh", "", 3000)

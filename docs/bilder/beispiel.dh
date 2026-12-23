@@ -1,0 +1,109 @@
+' Die Beispielkueche fuer die Bilder im README (bilder.dh). Laeuft im
+' erzeugten Programm anstelle der Bildschleife.
+DIM englisch AS BOOLEAN : englisch = Sprache$() = "en"
+
+SUB bilder(n AS INTEGER)
+    DIM i AS INTEGER
+    FOR i = 1 TO n
+        studioBild()
+    NEXT
+END SUB
+
+SUB foto(name AS STRING)
+    bilder(40)
+    SCREENSHOT_SAVE(PATHJOIN(GETENV$("KUEHL_BILDER"), name + ".png"))
+    PRINT "bild "; name
+END SUB
+
+' Name deutsch, englisch, Kategorie, Menge, Einheit, Ablauf, Ort, Markt, Minimum
+DIM vorrat AS ARRAY OF STRING
+vorrat = ["Milch|Milk|Milchprodukte|2|Liter|2026-10-18|Kühlschranktür|REWE|2", _
+    "Naturjoghurt|Plain yoghurt|Milchprodukte|4|Becher|2026-10-16|Kühlschrank|REWE|2", _
+    "Butter|Butter|Milchprodukte|1|Packung|2026-11-20|Kühlschranktür|ALDI|1", _
+    "Gouda|Gouda|Milchprodukte|300|g|2026-10-29|Kühlschrank|EDEKA|0", _
+    "Sahne|Cream|Milchprodukte|1|Becher|2026-10-15|Kühlschrank|REWE|0", _
+    "Hackfleisch gemischt|Minced meat|Fleisch & Wurst|500|g|2026-10-14|Kühlschrank|EDEKA|0", _
+    "Lachsfilet|Salmon fillet|Fisch & Meeresfrüchte|400|g|2027-02-01|Gefrierschrank|LIDL|0", _
+    "Blattspinat|Spinach|Tiefkühlkost|1|Packung|2027-05-01|Gefrierschrank|LIDL|1", _
+    "Tomaten|Tomatoes|Gemüse|6|Stück|2026-10-17|Gemüsefach|EDEKA|4", _
+    "Karotten|Carrots|Gemüse|8|Stück|2026-10-26|Gemüsefach|ALDI|0", _
+    "Zwiebel|Onions|Gemüse|5|Stück|2026-11-12|Speisekammer|ALDI|3", _
+    "Kopfsalat|Lettuce|Gemüse|1|Stück|2026-10-12|Gemüsefach|EDEKA|0", _
+    "Äpfel|Apples|Obst|7|Stück|2026-10-28|Obstschale|EDEKA|4", _
+    "Bananen|Bananas|Obst|3|Stück|2026-10-16|Obstschale|REWE|0", _
+    "Eier|Eggs|Eier|8|Stück|2026-10-30|Kühlschrank|EDEKA|6", _
+    "Vollkornbrot|Wholemeal bread|Backwaren|1|Stück|2026-10-15|Brotkasten|REWE|1", _
+    "Mehl|Flour|Grundnahrungsmittel|1|kg|2027-06-30|Vorratsraum|ALDI|1", _
+    "Reis|Rice|Grundnahrungsmittel|1|kg|2027-09-30|Vorratsraum|LIDL|1", _
+    "Spaghetti|Spaghetti|Grundnahrungsmittel|2|Packung|2028-01-31|Vorratsraum|LIDL|2", _
+    "Kartoffeln|Potatoes|Gemüse|2|kg|2026-11-05|Speisekammer|EDEKA|1", _
+    "Gehackte Tomaten|Chopped tomatoes|Konserven|3|Dose|2028-04-30|Vorratsraum|ALDI|2", _
+    "Orangensaft|Orange juice|Getränke|1|Liter|2026-12-01|Kühlschranktür|REWE|2", _
+    "Kaffee|Coffee|Kaffee & Tee|500|g|2027-03-31|Vorratsraum|REWE|0", _
+    "Paprikapulver|Paprika powder|Saucen & Gewürze|1|Glas|2027-08-31|Gewürzregal|EDEKA|0"]
+DIM z AS STRING
+FOR EACH z IN vorrat
+    DIM t AS ARRAY OF STRING : t = SPLIT(z, "|")
+    DB_EXEC(db, "INSERT INTO products (name, category, min_quantity, min_unit) VALUES (?, ?, ?, ?)", t[IIF(englisch, 1, 0)], t[2], VAL(t[8]), t[4])
+    DB_EXEC(db, "INSERT INTO inventory (product_id, quantity, unit, purchase_date, expiry_date, storage_location, status, purchased_at_store) VALUES ((SELECT MAX(id) FROM products), ?, ?, '2026-10-09', ?, ?, 'available', ?)", VAL(t[3]), t[4], t[5], t[6], t[7])
+NEXT
+' Was zu kaufen ist: Name deutsch, englisch, Menge, Einheit, Kategorie, erledigt
+FOR EACH z IN ["Orangensaft|Orange juice|2|Liter|Getränke|0", "Kopfsalat|Lettuce|1|Stück|Gemüse|0", "Gurke|Cucumber|1|Stück|Gemüse|0", _
+        "Sahne|Cream|2|Becher|Milchprodukte|0", "Mozzarella|Mozzarella|2|Packung|Milchprodukte|1", "Brötchen|Bread rolls|6|Stück|Backwaren|0", _
+        "Honig|Honey|1|Glas|Aufstriche|0", "Birnen|Pears|4|Stück|Obst|1"]
+    t = SPLIT(z, "|")
+    DB_EXEC(db, "INSERT INTO shopping_list (product_name, quantity, unit, category, checked) VALUES (?, ?, ?, ?, ?)", t[IIF(englisch, 1, 0)], VAL(t[2]), t[3], t[4], INT(VAL(t[5])))
+NEXT
+
+' Eigene Rezepte: Name deutsch|englisch|Portionen|Vorbereitung|Kochzeit|Zutaten
+' (Name deutsch=englisch=Menge=Einheit, durch Semikolon getrennt).
+DIM zu AS STRING
+FOR EACH z IN ["Spaghetti Bolognese|Spaghetti bolognese|4|15|35|Spaghetti=Spaghetti=1=Packung;Hackfleisch gemischt=Minced meat=500=g;Gehackte Tomaten=Chopped tomatoes=2=Dose;Zwiebel=Onions=1=Stück;Karotten=Carrots=2=Stück", _
+        "Gemüseomelett|Vegetable omelette|2|10|10|Eier=Eggs=4=Stück;Tomaten=Tomatoes=2=Stück;Zwiebel=Onions=1=Stück;Gouda=Gouda=80=g", _
+        "Kartoffelsuppe|Potato soup|4|20|30|Kartoffeln=Potatoes=1=kg;Karotten=Carrots=3=Stück;Zwiebel=Onions=1=Stück;Sahne=Cream=1=Becher", _
+        "Lachs mit Spinat und Reis|Salmon with spinach and rice|2|10|25|Lachsfilet=Salmon fillet=400=g;Blattspinat=Spinach=1=Packung;Reis=Rice=0.2=kg;Zitrone=Lemon=1=Stück", _
+        "Obstsalat mit Joghurt|Fruit salad with yoghurt|3|15|0|Äpfel=Apples=2=Stück;Bananen=Bananas=2=Stück;Naturjoghurt=Plain yoghurt=2=Becher;Honig=Honey=1=Glas", _
+        "Pfannkuchen|Pancakes|3|10|20|Mehl=Flour=0.25=kg;Milch=Milk=0.5=Liter;Eier=Eggs=3=Stück", _
+        "Tomatensalat mit Mozzarella|Tomato and mozzarella salad|2|10|0|Tomaten=Tomatoes=4=Stück;Mozzarella=Mozzarella=2=Packung;Basilikum=Basil=1=Bund"]
+    t = SPLIT(z, "|")
+    DIM neu AS Rezept : neu = NEW Rezept()
+    neu.name = t[IIF(englisch, 1, 0)]
+    neu.portionen = INT(VAL(t[2])) : neu.vorb = INT(VAL(t[3])) : neu.koch = INT(VAL(t[4]))
+    neu.zutaten = []
+    FOR EACH zu IN SPLIT(t[5], ";")
+        DIM zt AS ARRAY OF STRING : zt = SPLIT(zu, "=")
+        DIM zn AS Zutat : zn = NEW Zutat()
+        zn.name = zt[IIF(englisch, 1, 0)] : zn.menge = VAL(zt[2]) : zn.einheit = zt[3]
+        ARRAY_PUSH(neu.zutaten, zn)
+    NEXT
+    rezeptAnlegen(neu)
+NEXT
+' Dazu zwei aus dem Katalog (Königsberger Klopse, Käsespätzle).
+DIM klopse AS INTEGER : klopse = rezeptAnlegen(katalog()[10])
+rezeptAnlegen(katalog()[12])
+marktWaehlen("REWE")
+
+DIM h AS Hauptfenster : h = studioStartFenster
+h.erstpruefung.Stoppen() : h.pruefen.Stoppen() : h.zusammenfassung.Stoppen()
+h.einkauf.maerkteFuellen()
+GUI_SET_CHECKED(h.einkauf.sortierKasten, TRUE)
+h.geaendert()
+DIM r AS INTEGER
+DIM reiterNamen AS ARRAY OF STRING : reiterNamen = ["bestand", "lagerorte", "einkauf", "statistik", "rezepte"]
+FOR r = 0 TO 4
+    GUI_TABCONTROL_SET_PAGE(h.reiter, r)
+    foto(reiterNamen[r])
+NEXT
+GUI_TABCONTROL_SET_PAGE(h.reiter, 3)
+GUI_TABCONTROL_SET_PAGE(h.statistik.unterreiter, 1)
+foto("diagramme")
+GUI_TABCONTROL_SET_PAGE(h.reiter, 4)
+DIM v AS VorschlagFenster : v = NEW VorschlagFenster() : v.art = "kochbar" : v.Zeigen() : foto("kochbar") : v.Zumachen()
+DIM rf AS RezeptFenster : rf = NEW RezeptFenster() : rf.rezeptId = klopse : rf.Zeigen() : foto("rezept") : rf.Zumachen()
+DIM pf AS ProduktFenster : pf = NEW ProduktFenster() : pf.eintragId = 1 : pf.Zeigen() : foto("produkt") : pf.Zumachen()
+DIM ef AS EinstellungenFenster : ef = NEW EinstellungenFenster() : ef.Zeigen() : foto("einstellungen") : ef.Zumachen()
+themaSetzen(FALSE)
+GUI_TABCONTROL_SET_PAGE(h.reiter, 0)
+h.geaendert()
+foto("hell")
+END
