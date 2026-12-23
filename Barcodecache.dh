@@ -14,7 +14,7 @@ FUNCTION cacheAktiv() AS BOOLEAN
 END FUNCTION
 
 FUNCTION cachePfad$() AS STRING
-    RETURN studioDbPfad$("barcode_cache.json")
+    RETURN studioDbPfad$("barcode_cache.json", "")
 END FUNCTION
 
 FUNCTION cacheLaden() AS JSON_HANDLE

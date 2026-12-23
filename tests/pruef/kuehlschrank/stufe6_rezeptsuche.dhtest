@@ -207,7 +207,7 @@ WEND
 PRINT "suppe da: offen "; ueOffen() > 0; " | import an "; GUI_ENABLED(kf.knopfImport)
 warten(kf)
 PRINT "suppe uebersetzt: import an "; GUI_ENABLED(kf.knopfImport)
-DIM j AS JSON_HANDLE : j = JSON_PARSE(READALL(studioDbPfad$("uebersetzungen.json")))
+DIM j AS JSON_HANDLE : j = JSON_PARSE(READALL(studioDbPfad$("uebersetzungen.json", "")))
 PRINT "cache "; JSON_LEN(j, ""); " | "; JSON_GET_STRING(j, JSON_KEY$("Chicken Soup"))
 END
 --- erwartet
